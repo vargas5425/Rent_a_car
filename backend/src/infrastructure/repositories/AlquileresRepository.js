@@ -15,7 +15,7 @@ class AlquileresRepository {
     return alquiler ? alquiler.toJSON() : null;
   }
 
-  // 👇 NUEVO: con relaciones, para GET /alquileres/:id
+  // NUEVO: con relaciones, para GET /alquileres/:id
   async buscarPorIdConRelaciones(id, options = {}) {
     const alquiler = await AlquilerModel.findByPk(id, {
       ...options,
@@ -111,7 +111,7 @@ class AlquileresRepository {
     return alquiler.toJSON();
   }
 
-  // 👇 NUEVO: actualizar solo monto_total (con transaction)
+  // NUEVO: actualizar solo monto_total (con transaction)
   async actualizarMontoTotal(id, montoTotal, options = {}) {
     const alquiler = await AlquilerModel.findByPk(id, {
       transaction: options.transaction

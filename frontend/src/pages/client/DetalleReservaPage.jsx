@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { io } from 'socket.io-client'; 
 import { useAuth } from '../../context/useAuth';
 import {
   obtenerReserva,
@@ -50,10 +51,24 @@ export default function DetalleReservaPage() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [accionEnCurso, setAccionEnCurso] = useState(false);
+  const [recarga, setRecarga] = useState(0);
+
+  // WebSocket para tiempo real
+  useEffect(() => {
+    const socket = io('http://localhost:4000');
+
+    socket.on('reserva-actualizada', () => {
+      console.log('🔄 Reserva actualizada. Recargando detalle...');
+      setRecarga((n) => n + 1);
+    });
+
+    return () => socket.disconnect();
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
     const cargar = async () => {
+      setCargando(true);
       try {
         const datos = await obtenerReserva(id);
         if (isMounted) setReserva(datos);
@@ -65,7 +80,7 @@ export default function DetalleReservaPage() {
     };
     cargar();
     return () => { isMounted = false; };
-  }, [id]);
+  }, [id, recarga]);
 
   const ejecutar = async (accion, mensajeError) => {
     setAccionEnCurso(true);

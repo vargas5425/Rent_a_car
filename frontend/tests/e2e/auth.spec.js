@@ -16,7 +16,7 @@ test.describe('E2E 01: Flujo completo de Registro y Login', () => {
     await page.fill('input[name="email"]', uniqueEmail);
     await page.fill('input[name="password"]', password);
 
-    // 👇 CONFIGURACIÓN DEL ALERT (Debe ir ANTES del clic)
+    // CONFIGURACIÓN DEL ALERT (Debe ir ANTES del clic)
     page.on('dialog', async dialog => {
       // Verificamos que el mensaje sea el de éxito
       expect(dialog.message()).toContain('Registro exitoso');

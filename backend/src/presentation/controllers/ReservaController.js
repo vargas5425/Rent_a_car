@@ -2,13 +2,12 @@ import ReservaRepository from '../../infrastructure/repositories/ReservaReposito
 import VehiculoRepository from '../../infrastructure/repositories/VehiculoRepository.js';
 import { construirCrearReserva } from '../../application/reservas/CrearReserva.js';
 import { construirGestionReservas } from '../../application/reservas/GestionReserva.js';
+import { io } from '../../index.js';
 
-// Aquí se "enchufan" los repositorios reales (MySQL) a los casos de uso.
 const dependencias = { reservaRepo: ReservaRepository, vehiculoRepo: VehiculoRepository };
 const crearReserva = construirCrearReserva(dependencias);
 const gestion = construirGestionReservas(dependencias);
 
-// Los errores de negocio (ReservaError) traen su propio status; el resto es un 500.
 function responderError(res, error) {
   if (error.status) {
     return res.status(error.status).json({ error: error.message, codigo: error.codigo });
@@ -27,6 +26,11 @@ export async function postReserva(req, res) {
       fechaFin,
       modalidad
     });
+
+    // Emitimos eventos
+    io.emit('reserva-creada', { mensaje: 'Nueva reserva registrada' });
+    io.emit('vehiculo-actualizado', { mensaje: 'Vehículo reservado' });
+
     res.status(201).json({ mensaje: 'Reserva creada exitosamente', reserva });
   } catch (error) {
     responderError(res, error);
@@ -60,6 +64,10 @@ export async function getReserva(req, res) {
 export async function patchConfirmarReserva(req, res) {
   try {
     const reserva = await gestion.confirmarReserva(req.params.id);
+
+    // Emitimos evento
+    io.emit('reserva-actualizada', { mensaje: 'Reserva confirmada' });
+
     res.status(200).json({ mensaje: 'Reserva confirmada', reserva });
   } catch (error) {
     responderError(res, error);
@@ -69,13 +77,17 @@ export async function patchConfirmarReserva(req, res) {
 export async function patchCancelarReserva(req, res) {
   try {
     const reserva = await gestion.cancelarReserva(req.params.id, req.usuario);
+
+    // Emitimos eventos
+    io.emit('reserva-actualizada', { mensaje: 'Reserva cancelada' });
+    io.emit('vehiculo-actualizado', { mensaje: 'Vehículo liberado' });
+
     res.status(200).json({ mensaje: 'Reserva cancelada', reserva });
   } catch (error) {
     responderError(res, error);
   }
 }
 
-// 👇 AGREGA ESTA FUNCIÓN QUE FALTABA
 export async function patchFinalizarReserva(req, res) {
   try {
     const reserva = await gestion.finalizarReserva(req.params.id);

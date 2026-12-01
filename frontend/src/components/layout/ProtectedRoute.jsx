@@ -11,7 +11,7 @@ export default function ProtectedRoute({ children, allowedRoles }) {
 
   // Si el rol no está permitido, lo mandamos a la lista pública de vehículos
   if (allowedRoles && !allowedRoles.includes(usuario.rol)) {
-    return <Navigate to="/vehiculos" replace />; // 👈 Mejor que mandarlo a "/"
+    return <Navigate to="/vehiculos" replace />;
   }
 
   return children;

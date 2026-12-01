@@ -13,7 +13,7 @@ export async function registrarEntrega(alquilerId, datos = {}, usuarioResponsabl
       ? datos.observaciones_entrega.trim()
       : '';
 
-  // 👇 NUEVO: depósito/garantía opcional (default 0)
+  // NUEVO: depósito/garantía opcional (default 0)
   const depositoRaw = datos.deposito_garantia;
   let deposito = 0;
   if (depositoRaw !== undefined && depositoRaw !== null && depositoRaw !== '') {

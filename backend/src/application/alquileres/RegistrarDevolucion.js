@@ -13,7 +13,7 @@ export async function registrarDevolucion(alquilerId, datos) {
   const requiereMantenimiento = datos.requiere_mantenimiento;
   const observacionesDevolucion = datos.observaciones_devolucion;
   
-  // 👇 NUEVO: Recibimos los cargos manuales desde el frontend (daños, limpieza, etc.)
+  // NUEVO: Recibimos los cargos manuales desde el frontend (daños, limpieza, etc.)
   const cargosManuales = Array.isArray(datos.cargos_manuales) ? datos.cargos_manuales : [];
 
   if (!Number.isInteger(id) || id <= 0) throw errorValidacion('El ID del alquiler no es válido');
@@ -101,7 +101,7 @@ export async function registrarDevolucion(alquilerId, datos) {
       cargosGenerados.push(cargoCombustible);
     }
 
-    // 3. 👇 NUEVO: Procesar cargos manuales (daños, limpieza, etc.) que envía el empleado
+    // 3. NUEVO: Procesar cargos manuales (daños, limpieza, etc.) que envía el empleado
     for (const cargoManual of cargosManuales) {
       const monto = Number(cargoManual.monto);
       if (!Number.isFinite(monto) || monto <= 0) continue; // Ignorar cargos inválidos o en 0
@@ -146,10 +146,10 @@ export async function registrarDevolucion(alquilerId, datos) {
 
     const totalCargos = await CargoAdicionalRepository.calcularTotal(id, { transaction });
     
-    // 👇 Calculamos el total final real (Base + Todos los cargos)
+    // Calculamos el total final real (Base + Todos los cargos)
     const totalFinalAbsoluto = Math.round((montoBase + totalCargos) * 100) / 100;
 
-    // 👇 NUEVO: Calculamos el saldo final a pagar restando la garantía (si es mayor a 0)
+    // NUEVO: Calculamos el saldo final a pagar restando la garantía (si es mayor a 0)
     const deposito = Number(alquiler.deposito_garantia || 0);
     // Nota: si el depósito es mayor al total, el saldo será 0 (se devuelve el resto al cliente)
     const saldoAPagar = Math.max(0, Math.round((totalFinalAbsoluto - deposito) * 100) / 100);
@@ -166,7 +166,7 @@ export async function registrarDevolucion(alquilerId, datos) {
       monto_base: montoBase,
       monto_total_final: totalFinalAbsoluto,
       deposito_garantia: deposito,
-      saldo_a_pagar: saldoAPagar // 👈 Este es el monto que realmente debe pagar el cliente
+      saldo_a_pagar: saldoAPagar 
     };
   });
 }

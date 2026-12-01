@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { io } from 'socket.io-client';
 import { listarMisReservas, cancelarReserva } from '../../services/reservasService';
 import { formatearFecha, formatearBs, ETIQUETA_ESTADO } from '../../utils/reservas';
 import EstadoBadge from '../../components/reservas/EstadoBadge';
@@ -14,10 +15,26 @@ export default function MisReservasPage() {
   const [error, setError] = useState('');
   const [recarga, setRecarga] = useState(0);
 
-  // Filtros y paginación
   const [busqueda, setBusqueda] = useState('');
   const [filtroEstado, setFiltroEstado] = useState('TODOS');
   const [paginaActual, setPaginaActual] = useState(1);
+
+  // WebSocket para tiempo real
+  useEffect(() => {
+    const socket = io('http://localhost:4000');
+
+    socket.on('reserva-actualizada', () => {
+      console.log('🔄 Tu reserva fue actualizada. Recargando...');
+      setRecarga((n) => n + 1);
+    });
+
+    socket.on('reserva-creada', () => {
+      console.log('🔄 Nueva reserva. Recargando...');
+      setRecarga((n) => n + 1);
+    });
+
+    return () => socket.disconnect();
+  }, []);
 
   useEffect(() => {
     let isMounted = true;

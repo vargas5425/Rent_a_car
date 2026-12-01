@@ -3,6 +3,8 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { createServer } from 'http'; 
+import { Server } from 'socket.io';  
 import { sequelize } from './infrastructure/models/index.js';
 import authRoutes from './presentation/routes/authRoutes.js';
 import vehiculoRoutes from './presentation/routes/vehiculoRoutes.js';
@@ -21,6 +23,26 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 4000;
+
+// Creamos el servidor HTTP y le "enganchamos" Express
+const httpServer = createServer(app);
+
+// Configuramos Socket.io con CORS
+export const io = new Server(httpServer, {
+  cors: {
+    origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH']
+  }
+});
+
+// Evento de conexión de Socket.io
+io.on('connection', (socket) => {
+  console.log('Cliente conectado vía WebSocket:', socket.id);
+  
+  socket.on('disconnect', () => {
+    console.log('Cliente desconectado:', socket.id);
+  });
+});
 
 app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json({ limit: '10mb' }));
@@ -49,8 +71,10 @@ async function iniciar() {
     console.log('Conexión a MySQL establecida.');
 
     if (process.env.NODE_ENV !== 'test') {
-      app.listen(PORT, () => {
+      // IMPORTANTE: Usar httpServer.listen en lugar de app.listen
+      httpServer.listen(PORT, () => {
         console.log(`Backend corriendo en http://localhost:${PORT}`);
+        console.log(`WebSockets escuchando en el mismo puerto`);
       });
     }
   } catch (error) {

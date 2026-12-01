@@ -16,7 +16,7 @@ describe('Regla Crítica: Prioridad Vehículo > Categoría', () => {
     mockTarifaRepo.buscarPorVehiculo.mockResolvedValue([{ modalidad: 'DIA', precio: 100 }]);
     
     const vehiculo = { id: 1, categoria_id: 2 };
-    // 👇 Le pasamos el mock como parámetro
+    // Le pasamos el mock como parámetro
     const resultado = await calcularPrecioReserva(vehiculo, 24, 'DIA', mockTarifaRepo);
     
     expect(resultado).toBe(100);

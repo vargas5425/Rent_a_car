@@ -37,7 +37,7 @@ class VehiculoRepository {
     });
   }
 
-  // 👇 AHORA acepta options (transaction + lock)
+  // AHORA acepta options (transaction + lock)
   async findById(id, options = {}) {
     return await VehiculoModel.findByPk(id, {
       ...options,
@@ -52,7 +52,7 @@ class VehiculoRepository {
     return await VehiculoModel.create(data, options);
   }
 
-  // 👇 AHORA respeta la transacción
+  // AHORA respeta la transacción
   async update(id, data, options = {}) {
     const vehiculo = await VehiculoModel.findByPk(id, {
       transaction: options.transaction

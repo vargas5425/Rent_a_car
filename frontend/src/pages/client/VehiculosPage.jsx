@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { io } from 'socket.io-client';
 import api from '../../services/api';
 import { buscarDisponibles } from '../../services/reservasService';
 import { validarBusqueda, formatearBs } from '../../utils/reservas';
@@ -37,6 +38,19 @@ export default function VehiculosPage() {
   const [errorBusqueda, setErrorBusqueda] = useState('');
   const [paginaActual, setPaginaActual] = useState(1);
 
+  // Función para recargar los vehículos sin mostrar el spinner de carga
+  const cargarVehiculosSilencioso = async () => {
+    try {
+      const response = await api.get('/vehiculos');
+      if (Array.isArray(response.data)) {
+        setVehiculos(response.data);
+      }
+    } catch (err) {
+      console.error('Error al recargar vehículos en tiempo real:', err);
+    }
+  };
+
+  // Carga inicial de vehículos
   useEffect(() => {
     let isMounted = true;
     const cargarVehiculos = async () => {
@@ -51,6 +65,36 @@ export default function VehiculosPage() {
     };
     cargarVehiculos();
     return () => { isMounted = false; };
+  }, []);
+
+  // Coneión a WebSockets para Tiempo Real
+  useEffect(() => {
+    // Nos conectamos al backend en el puerto 4000
+    const socket = io('http://localhost:4000');
+
+    socket.on('connect', () => {
+      console.log('Conectado al servidor de tiempo real');
+    });
+
+    socket.on('vehiculo-creado', () => {
+      console.log('Nuevo vehículo detectado. Actualizando lista...');
+      cargarVehiculosSilencioso();
+    });
+
+    socket.on('vehiculo-actualizado', () => {
+      console.log('Vehículo actualizado. Actualizando lista...');
+      cargarVehiculosSilencioso();
+    });
+
+    socket.on('vehiculo-eliminado', () => {
+      console.log('Vehículo eliminado. Actualizando lista...');
+      cargarVehiculosSilencioso();
+    });
+
+    // Limpiamos la conexión al desmontar el componente
+    return () => {
+      socket.disconnect();
+    };
   }, []);
 
   const actualizarFechaHora = (fecha, hora, tipo) => {

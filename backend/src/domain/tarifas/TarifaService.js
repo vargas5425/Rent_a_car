@@ -1,7 +1,3 @@
-// backend/src/domain/tarifas/TarifaService.js
-
-// 👇 EL DOMINIO ES 100% PURO (Sin base de datos, sin Express, solo reglas de negocio)
-
 export function calcularPrecio(duracionEnHoras, modalidad, precioBase) {
   if (duracionEnHoras <= 0) throw new Error('La duración debe ser mayor a 0');
   if (precioBase <= 0) throw new Error('El precio base debe ser mayor a 0');
@@ -60,7 +56,7 @@ export async function generarSnapshotTarifa(vehiculo, duracionEnHoras, modalidad
 }
 
 // ---------------------------------------------------------------------------
-// 👇 NUEVAS REGLAS DE NEGOCIO (Migradas de tu compañero a Dominio)
+// NUEVAS REGLAS DE NEGOCIO (Migradas de tu compañero a Dominio)
 // ---------------------------------------------------------------------------
 
 /**

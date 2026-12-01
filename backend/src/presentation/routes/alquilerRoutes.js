@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import * as alquilerController from '../controllers/AlquilerController.js';
-// 👇 Corregido: verifyToken viene de authMiddleware, authorizeRole de roleMiddleware
 import { verifyToken } from '../middlewares/authMiddleware.js';
 import { authorizeRole } from '../middlewares/roleMiddleware.js';
 
@@ -63,7 +62,7 @@ router.post(
   alquilerController.postCargo
 );
 
-// 8. 👇 NUEVO: Obtener un alquiler por ID (va al final para no chocar con las rutas fijas)
+// 8. NUEVO: Obtener un alquiler por ID
 router.get(
   '/:id',
   authorizeRole(STAFF),

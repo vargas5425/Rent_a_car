@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { io } from 'socket.io-client';
 import {
   listarTodasLasReservas,
   confirmarReserva,
@@ -71,6 +72,28 @@ export default function GestionReservasPage() {
   const [error, setError] = useState('');
   const [recarga, setRecarga] = useState(0);
   const [accionEnCurso, setAccionEnCurso] = useState(null);
+
+  // Efecto de WebSocket
+  useEffect(() => {
+    const socket = io('http://localhost:4000');
+
+    socket.on('reserva-creada', () => {
+      console.log('🔄 Nueva reserva recibida. Actualizando tabla...');
+      setRecarga((n) => n + 1);
+    });
+
+    socket.on('reserva-actualizada', () => {
+      console.log('🔄 Reserva actualizada. Actualizando tabla...');
+      setRecarga((n) => n + 1);
+    });
+
+    socket.on('alquiler-creado', () => {
+      console.log('🔄 Alquiler creado. Actualizando tabla...');
+      setRecarga((n) => n + 1);
+    });
+
+    return () => socket.disconnect();
+  }, []);
 
   useEffect(() => {
     let isMounted = true;

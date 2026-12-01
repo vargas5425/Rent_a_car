@@ -3,7 +3,6 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-// 👇 Lógica para elegir la base de datos según el entorno
 const dbName = process.env.NODE_ENV === 'test' ? 'rentacar_test' : process.env.DB_NAME;
 
 const sequelize = new Sequelize(

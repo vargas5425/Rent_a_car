@@ -1,6 +1,7 @@
 import { registrarPago } from '../../application/pagos/RegistrarPago.js';
 import pagoRepo from '../../infrastructure/repositories/PagoRepository.js';
 import alquilerRepo from '../../infrastructure/repositories/AlquileresRepository.js';
+import { io } from '../../index.js';
 
 function responderError(res, error) {
   if (error.status) {
@@ -21,6 +22,13 @@ function responderError(res, error) {
 export async function postRegistrarPago(req, res) {
   try {
     const resultado = await registrarPago(req.params.id, req.body);
+
+    // Emitimos eventos de WebSocket
+    io.emit('pago-registrado', { mensaje: 'Se ha registrado un nuevo pago' });
+    if (resultado.reserva_finalizada) {
+      io.emit('reserva-actualizada', { mensaje: 'Reserva finalizada automáticamente' });
+    }
+
     return res.status(201).json(resultado);
   } catch (error) {
     return responderError(res, error);

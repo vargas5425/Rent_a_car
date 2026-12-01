@@ -3,7 +3,7 @@
   top: 0;
   left: 0;
   right: 0;
-  background: var(--rc-bg) !important; /* 👈 Usar variable */
+  background: var(--rc-bg) !important; 
   backdrop-filter: blur(10px);
   z-index: 1000;
   padding: 20px 0;

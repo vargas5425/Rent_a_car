@@ -1,4 +1,5 @@
-FROM node:22-alpine
+# Cambia node:22-alpine por la imagen oficial de Playwright
+FROM mcr.microsoft.com/playwright:v1.64.1-noble
 
 WORKDIR /app
 

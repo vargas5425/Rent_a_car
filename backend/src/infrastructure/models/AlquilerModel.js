@@ -119,7 +119,6 @@ const AlquilerModel = sequelize.define('Alquiler', {
     allowNull: false
   },
 
-  // 👇 NUEVO: depósito/garantía (PDF sección 8, "si corresponde")
   deposito_garantia: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: false,

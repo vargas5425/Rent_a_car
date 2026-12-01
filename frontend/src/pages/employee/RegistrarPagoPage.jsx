@@ -96,6 +96,12 @@ function RegistrarPagoPage() {
       const resp = await api.post(`/alquileres/${id}/pagos`, payload);
       setExitoMsg(resp.data.mensaje || 'Pago registrado correctamente.');
       await cargarDetalleAlquiler();
+
+      // Redirigimos al historial después de 2 segundos
+      setTimeout(() => {
+        navigate('/dashboard/alquileres-historial');
+      }, 2000);
+
     } catch (err) {
       setErrorForm(
         err.response?.data?.error ||
@@ -145,7 +151,6 @@ function RegistrarPagoPage() {
           </div>
         ) : alquiler && (
           <>
-            {/* Resumen financiero */}
             <div className="row g-3 mb-4">
               <div className="col-12 col-sm-6 col-lg-3">
                 <div className="card border-0 shadow-sm h-100">
@@ -184,7 +189,6 @@ function RegistrarPagoPage() {
             </div>
 
             <div className="row g-4">
-              {/* Formulario de pago */}
               <div className="col-12 col-lg-6">
                 <div className="card border-0 shadow-sm">
                   <div className="card-header bg-white py-3">
@@ -276,7 +280,6 @@ function RegistrarPagoPage() {
                 </div>
               </div>
 
-              {/* Historial de pagos del alquiler */}
               <div className="col-12 col-lg-6">
                 <div className="card border-0 shadow-sm">
                   <div className="card-header bg-white py-3">

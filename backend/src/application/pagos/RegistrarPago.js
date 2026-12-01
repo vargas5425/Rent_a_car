@@ -1,7 +1,9 @@
 import { sequelize } from '../../infrastructure/models/index.js';
 import AlquileresRepository from '../../infrastructure/repositories/AlquileresRepository.js';
 import PagoRepository from '../../infrastructure/repositories/PagoRepository.js';
+import ReservaRepository from '../../infrastructure/repositories/ReservaRepository.js';
 import { errorValidacion, errorNoEncontrada, errorConflicto } from '../../domain/reservas/ReservaError.js';
+import { io } from '../../index.js'; 
 
 const TIPOS_PAGO_VALIDOS = ['ANTICIPO', 'PAGO_PARCIAL', 'TOTAL'];
 
@@ -36,7 +38,7 @@ export async function registrarPago(alquilerId, datos = {}) {
     fechaPago = parsedFecha;
   }
 
-  return await sequelize.transaction(async (transaction) => {
+  const resultado = await sequelize.transaction(async (transaction) => {
     const options = { transaction, lock: transaction.LOCK.UPDATE };
 
     const alquiler = await AlquileresRepository.buscarPorId(id, options);
@@ -83,6 +85,23 @@ export async function registrarPago(alquilerId, datos = {}) {
       Math.round((montoTotal - nuevoTotalPagado - depositoGarantia) * 100) / 100
     );
 
+    // LÓGICA DE FINALIZACIÓN AUTOMÁTICA
+    let reservaFinalizada = null;
+    if (nuevoSaldoPendiente <= 0) {
+      const reserva = await ReservaRepository.buscarPorIdTransaccional(alquiler.reserva_id, { transaction });
+      if (reserva && reserva.estado === 'DEVUELTA') {
+        // EMITIMOS EVENTO: Se está finalizando
+        io.emit('reserva-actualizada', { mensaje: 'Pago completo. Finalizando reserva...' });
+
+        // Cambiamos el estado de la reserva a FINALIZADA
+        await ReservaRepository.cambiarEstadoTransaccional(reserva.id, 'FINALIZADA', { transaction });
+        reservaFinalizada = { id: reserva.id, estado: 'FINALIZADA' };
+
+        // EMITIMOS EVENTO: Reserva finalizada
+        io.emit('reserva-actualizada', { mensaje: 'Reserva finalizada correctamente' });
+      }
+    }
+
     return {
       mensaje: 'Pago registrado correctamente',
       pago: pagoCreado,
@@ -92,7 +111,10 @@ export async function registrarPago(alquilerId, datos = {}) {
         deposito_garantia: depositoGarantia,
         total_pagado: nuevoTotalPagado,
         saldo_pendiente: nuevoSaldoPendiente
-      }
+      },
+      reserva_finalizada: reservaFinalizada
     };
   });
+
+  return resultado;
 }
