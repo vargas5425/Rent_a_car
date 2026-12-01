@@ -48,7 +48,7 @@ export default function CrearVehiculoPage() {
         const auto = res.data.find((v) => String(v.id) === String(id));
         if (auto && isMounted) setFormData(auto);
         else if (isMounted) setError('Vehículo no encontrado');
-      } catch (err) {
+      } catch {
         if (isMounted) setError('Error al cargar el vehículo');
       } finally {
         if (isMounted) setCargando(false);

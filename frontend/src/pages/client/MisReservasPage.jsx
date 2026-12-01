@@ -78,10 +78,6 @@ export default function MisReservasPage() {
     });
   }, [reservas, busqueda, filtroEstado]);
 
-  useEffect(() => {
-    setPaginaActual(1);
-  }, [busqueda, filtroEstado]);
-
   const totalPaginas = Math.max(1, Math.ceil(reservasFiltradas.length / ITEMS_POR_PAGINA));
   const paginaSegura = Math.min(paginaActual, totalPaginas);
   const indiceInicio = (paginaSegura - 1) * ITEMS_POR_PAGINA;
@@ -165,7 +161,10 @@ export default function MisReservasPage() {
                       className="form-control"
                       placeholder="Buscar por vehículo, placa o N° de reserva..."
                       value={busqueda}
-                      onChange={(e) => setBusqueda(e.target.value)}
+                      onChange={(e) => {
+                        setBusqueda(e.target.value);
+                        setPaginaActual(1);
+                      }}
                       style={{
                         backgroundColor: 'var(--rc-bg)',
                         color: 'var(--rc-text)',
@@ -177,7 +176,10 @@ export default function MisReservasPage() {
                     <select
                       className="form-select"
                       value={filtroEstado}
-                      onChange={(e) => setFiltroEstado(e.target.value)}
+                      onChange={(e) => {
+                        setFiltroEstado(e.target.value);
+                        setPaginaActual(1);
+                      }}
                       style={{
                         backgroundColor: 'var(--rc-bg)',
                         color: 'var(--rc-text)',
@@ -197,6 +199,7 @@ export default function MisReservasPage() {
                       onClick={() => {
                         setBusqueda('');
                         setFiltroEstado('TODOS');
+                        setPaginaActual(1);
                       }}
                     >
                       Limpiar

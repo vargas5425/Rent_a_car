@@ -16,6 +16,7 @@ const FORM_INICIAL = {
 export default function AdminUsuariosPage() {
   const [usuarios, setUsuarios] = useState([]);
   const [paginaActual, setPaginaActual] = useState(1);
+  const [recarga, setRecarga] = useState(0);
 
   const [modalAbierto, setModalAbierto] = useState(false);
   const [formData, setFormData] = useState(FORM_INICIAL);
@@ -27,21 +28,29 @@ export default function AdminUsuariosPage() {
   const [error, setError] = useState('');
   const [exito, setExito] = useState('');
 
-  const cargarUsuarios = async () => {
-    setCargando(true);
-    try {
-      const res = await api.get('/usuarios');
-      setUsuarios(Array.isArray(res.data?.usuarios) ? res.data.usuarios : []);
-    } catch (err) {
-      setError(err.response?.data?.error || 'No se pudieron cargar los usuarios.');
-    } finally {
-      setCargando(false);
-    }
-  };
-
   useEffect(() => {
+    let activo = true;
+
+    const cargarUsuarios = async () => {
+      setCargando(true);
+      try {
+        const res = await api.get('/usuarios');
+        if (!activo) return;
+        setUsuarios(Array.isArray(res.data?.usuarios) ? res.data.usuarios : []);
+      } catch (err) {
+        if (!activo) return;
+        setError(err.response?.data?.error || 'No se pudieron cargar los usuarios.');
+      } finally {
+        if (activo) setCargando(false);
+      }
+    };
+
     cargarUsuarios();
-  }, []);
+
+    return () => {
+      activo = false;
+    };
+  }, [recarga]);
 
   const totalPaginas = Math.max(1, Math.ceil(usuarios.length / POR_PAGINA));
   const paginaSegura = Math.min(paginaActual, totalPaginas);
@@ -120,7 +129,7 @@ export default function AdminUsuariosPage() {
       setModalAbierto(false);
       setEditandoId(null);
       setFormData(FORM_INICIAL);
-      await cargarUsuarios();
+      setRecarga((n) => n + 1);
       setTimeout(() => setExito(''), 3000);
     } catch (err) {
       setErrorModal(err.response?.data?.error || 'No se pudo guardar el usuario.');
@@ -142,7 +151,7 @@ export default function AdminUsuariosPage() {
         setFormData(FORM_INICIAL);
       }
       setExito('Usuario eliminado exitosamente.');
-      await cargarUsuarios();
+      setRecarga((n) => n + 1);
       setTimeout(() => setExito(''), 3000);
     } catch (err) {
       setError(err.response?.data?.error || 'No se pudo eliminar el usuario.');

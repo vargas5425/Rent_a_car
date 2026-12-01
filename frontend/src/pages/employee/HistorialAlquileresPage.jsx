@@ -2,7 +2,6 @@ import { useEffect, useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/layout/Navbar/Navbar';
 import api from '../../services/api';
-import { finalizarReserva as finalizarReservaService } from '../../services/reservasService';
 
 const POR_PAGINA = 5;
 
@@ -52,24 +51,33 @@ function HistorialAlquileresPage() {
   const [paginaActual, setPaginaActual] = useState(1);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
+  const [recarga, setRecarga] = useState(0);
   const [alquilerSeleccionado, setAlquilerSeleccionado] = useState(null);
 
-  const cargarHistorial = async () => {
-    try {
-      setCargando(true);
-      setError('');
-      const respuesta = await api.get('/alquileres/historial');
-      setAlquileres(respuesta.data.alquileres || []);
-    } catch (err) {
-      setError(err.response?.data?.mensaje || 'No se pudo cargar el historial.');
-    } finally {
-      setCargando(false);
-    }
-  };
-
   useEffect(() => {
+    let activo = true;
+
+    const cargarHistorial = async () => {
+      try {
+        setCargando(true);
+        setError('');
+        const respuesta = await api.get('/alquileres/historial');
+        if (!activo) return;
+        setAlquileres(respuesta.data.alquileres || []);
+      } catch (err) {
+        if (!activo) return;
+        setError(err.response?.data?.mensaje || 'No se pudo cargar el historial.');
+      } finally {
+        if (activo) setCargando(false);
+      }
+    };
+
     cargarHistorial();
-  }, []);
+
+    return () => {
+      activo = false;
+    };
+  }, [recarga]);
 
   const totalPaginas = Math.max(1, Math.ceil(alquileres.length / POR_PAGINA));
   const paginaSegura = Math.min(paginaActual, totalPaginas);
@@ -83,32 +91,6 @@ function HistorialAlquileresPage() {
     const clamped = Math.min(Math.max(1, nuevaPagina), totalPaginas);
     setPaginaActual(clamped);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const finalizarReserva = async (alquiler) => {
-    const reservaId = alquiler?.reserva_id;
-    if (!reservaId) {
-      alert('Este alquiler no tiene una reserva asociada.');
-      return;
-    }
-
-    const saldoPendiente = Number(alquiler?.saldo_pendiente ?? 0);
-    if (saldoPendiente > 0) {
-      alert(`No se puede finalizar: aún existe un saldo pendiente de Bs ${saldoPendiente.toFixed(2)}.`);
-      return;
-    }
-
-    const confirmar = window.confirm(`¿Estás seguro de finalizar la reserva #${reservaId}?`);
-    if (!confirmar) return;
-
-    try {
-      await finalizarReservaService(reservaId);
-      alert('Reserva finalizada correctamente.');
-      cargarHistorial();
-    } catch (err) {
-      console.error('Error al finalizar reserva:', err);
-      alert(err.response?.data?.error || 'No se pudo finalizar la reserva.');
-    }
   };
 
   const formatearFecha = (fecha) => {
@@ -158,7 +140,7 @@ function HistorialAlquileresPage() {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={cargarHistorial}
+              onClick={() => setRecarga((n) => n + 1)}
               disabled={cargando}
             >
               {cargando ? 'Actualizando...' : 'Actualizar'}
@@ -257,23 +239,6 @@ function HistorialAlquileresPage() {
                                   }
                                 >
                                   Pagos
-                                </button>
-                              )}
-
-                              {alquiler.estado_reserva === 'DEVUELTA' && (
-                                <button
-                                  type="button"
-                                  className="btn btn-sm btn-success text-nowrap"
-                                  style={ESTILO_BOTON_ACCION}
-                                  disabled={saldo > 0}
-                                  title={
-                                    saldo > 0
-                                      ? 'Debe cubrir el saldo pendiente antes de finalizar'
-                                      : 'Finalizar reserva'
-                                  }
-                                  onClick={() => finalizarReserva(alquiler)}
-                                >
-                                  Finalizar
                                 </button>
                               )}
                             </div>

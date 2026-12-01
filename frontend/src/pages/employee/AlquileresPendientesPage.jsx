@@ -5,9 +5,13 @@ import Navbar from '../../components/layout/Navbar/Navbar';
 
 const POR_PAGINA = 5;
 
-function yaTieneEntregaRegistrada(alquiler, entregadosEnSesion) {
+function yaTieneEntregaRegistrada(alquiler, entregadosEnSesion, idEntregadoDesdeRuta) {
   if (!alquiler) return false;
-  if (entregadosEnSesion.has(String(alquiler.id))) return true;
+  const alquilerIdStr = String(alquiler.id);
+  if (entregadosEnSesion.has(alquilerIdStr)) return true;
+  if (idEntregadoDesdeRuta != null && String(idEntregadoDesdeRuta) === alquilerIdStr) {
+    return true;
+  }
   if (alquiler.fecha_entrega || alquiler.fechaEntrega || alquiler.entrega || alquiler.entregado) {
     return true;
   }
@@ -22,42 +26,40 @@ export default function AlquileresPendientesPage() {
   const [paginaActual, setPaginaActual] = useState(1);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
+  const [recarga, setRecarga] = useState(0);
   const [entregadosEnSesion, setEntregadosEnSesion] = useState(() => new Set());
 
-  useEffect(() => {
-    const idEntregado = location.state?.entregaRegistradaId;
-    if (idEntregado != null) {
-      setEntregadosEnSesion((prev) => {
-        const siguiente = new Set(prev);
-        siguiente.add(String(idEntregado));
-        return siguiente;
-      });
-    }
-  }, [location.state]);
+  const idEntregadoDesdeRuta = location.state?.entregaRegistradaId;
 
-  const cargarAlquileres = async (mostrarCarga = true) => {
-    if (mostrarCarga) {
+  useEffect(() => {
+    let activo = true;
+
+    const cargarAlquileres = async () => {
       setCargando(true);
       setError('');
-    }
-    try {
-      const respuesta = await api.get('/alquileres/pendientes');
-      setAlquileres(respuesta.data.alquileres || []);
-    } catch (err) {
-      setAlquileres([]);
-      setError(
-        err.response?.data?.error ||
-          err.response?.data?.mensaje ||
-          'No se pudieron cargar los alquileres pendientes.'
-      );
-    } finally {
-      setCargando(false);
-    }
-  };
+      try {
+        const respuesta = await api.get('/alquileres/pendientes');
+        if (!activo) return;
+        setAlquileres(respuesta.data.alquileres || []);
+      } catch (err) {
+        if (!activo) return;
+        setAlquileres([]);
+        setError(
+          err.response?.data?.error ||
+            err.response?.data?.mensaje ||
+            'No se pudieron cargar los alquileres pendientes.'
+        );
+      } finally {
+        if (activo) setCargando(false);
+      }
+    };
 
-  useEffect(() => {
     cargarAlquileres();
-  }, []);
+
+    return () => {
+      activo = false;
+    };
+  }, [recarga]);
 
   const totalPaginas = Math.max(1, Math.ceil(alquileres.length / POR_PAGINA));
   const paginaSegura = Math.min(paginaActual, totalPaginas);
@@ -124,7 +126,7 @@ export default function AlquileresPendientesPage() {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => cargarAlquileres()}
+            onClick={() => setRecarga((n) => n + 1)}
             disabled={cargando}
           >
             {cargando ? 'Actualizando...' : 'Actualizar lista'}
@@ -178,7 +180,8 @@ export default function AlquileresPendientesPage() {
                     {paginadas.map((alquiler) => {
                       const entregaRegistrada = yaTieneEntregaRegistrada(
                         alquiler,
-                        entregadosEnSesion
+                        entregadosEnSesion,
+                        idEntregadoDesdeRuta
                       );
 
                       return (

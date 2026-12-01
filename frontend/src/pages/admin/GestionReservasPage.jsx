@@ -125,10 +125,6 @@ export default function GestionReservasPage() {
     };
   }, [recarga]);
 
-  useEffect(() => {
-    setPaginaActual(1);
-  }, [filtro]);
-
   const ejecutar = async (accion, id, mensajeError) => {
     if (accionEnCurso !== null) return;
 
@@ -218,7 +214,10 @@ export default function GestionReservasPage() {
           <select
             className="form-select w-auto"
             value={filtro}
-            onChange={(e) => setFiltro(e.target.value)}
+            onChange={(e) => {
+              setFiltro(e.target.value);
+              setPaginaActual(1);
+            }}
             style={{
               backgroundColor: 'var(--rc-card)',
               color: 'var(--rc-text)',

@@ -19,6 +19,7 @@ export default function AdminTarifasPage() {
   const [categorias, setCategorias] = useState([]);
   const [vehiculos, setVehiculos] = useState([]);
   const [paginaActual, setPaginaActual] = useState(1);
+  const [recarga, setRecarga] = useState(0);
 
   const [modalAbierto, setModalAbierto] = useState(false);
   const [formData, setFormData] = useState(FORM_INICIAL);
@@ -32,26 +33,33 @@ export default function AdminTarifasPage() {
   const [editandoId, setEditandoId] = useState(null);
   const [precioEditado, setPrecioEditado] = useState('');
 
-  const cargarDatos = async () => {
-    try {
-      const [resTarifas, resCategorias, resVehiculos] = await Promise.all([
-        tarifaService.listar(),
-        api.get('/categorias'),
-        api.get('/vehiculos')
-      ]);
-      setTarifas(Array.isArray(resTarifas) ? resTarifas : []);
-      setCategorias(Array.isArray(resCategorias.data) ? resCategorias.data : []);
-      setVehiculos(Array.isArray(resVehiculos.data) ? resVehiculos.data : []);
-    } catch (error) {
-      console.error('Error al cargar datos', error);
-    } finally {
-      setCargando(false);
-    }
-  };
-
   useEffect(() => {
+    let activo = true;
+
+    const cargarDatos = async () => {
+      try {
+        const [resTarifas, resCategorias, resVehiculos] = await Promise.all([
+          tarifaService.listar(),
+          api.get('/categorias'),
+          api.get('/vehiculos')
+        ]);
+        if (!activo) return;
+        setTarifas(Array.isArray(resTarifas) ? resTarifas : []);
+        setCategorias(Array.isArray(resCategorias.data) ? resCategorias.data : []);
+        setVehiculos(Array.isArray(resVehiculos.data) ? resVehiculos.data : []);
+      } catch (error) {
+        if (activo) console.error('Error al cargar datos', error);
+      } finally {
+        if (activo) setCargando(false);
+      }
+    };
+
     cargarDatos();
-  }, []);
+
+    return () => {
+      activo = false;
+    };
+  }, [recarga]);
 
   const totalPaginas = Math.max(1, Math.ceil(tarifas.length / POR_PAGINA));
   const paginaSegura = Math.min(paginaActual, totalPaginas);
@@ -98,7 +106,7 @@ export default function AdminTarifasPage() {
       setModalAbierto(false);
       setFormData(FORM_INICIAL);
       setMensaje('¡Tarifa creada con éxito!');
-      await cargarDatos();
+      setRecarga((n) => n + 1);
       setTimeout(() => setMensaje(''), 3000);
     } catch (error) {
       setErrorModal(error.response?.data?.error || error.message || 'No se pudo crear la tarifa.');
@@ -111,8 +119,8 @@ export default function AdminTarifasPage() {
     if (window.confirm('¿Seguro que deseas eliminar esta tarifa?')) {
       try {
         await tarifaService.eliminar(id);
-        await cargarDatos();
-      } catch (error) {
+        setRecarga((n) => n + 1);
+      } catch {
         alert('Error al eliminar');
       }
     }
@@ -122,8 +130,8 @@ export default function AdminTarifasPage() {
     try {
       await api.put(`/tarifas/${id}`, { precio: parseFloat(precioEditado) });
       setEditandoId(null);
-      await cargarDatos();
-    } catch (error) {
+      setRecarga((n) => n + 1);
+    } catch {
       alert('Error al actualizar la tarifa');
     }
   };

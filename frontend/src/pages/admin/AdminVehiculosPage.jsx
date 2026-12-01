@@ -14,28 +14,36 @@ export default function AdminVehiculosPage() {
   const [estadoFiltro, setEstadoFiltro] = useState('TODOS');
   const [cargando, setCargando] = useState(true);
   const [paginaActual, setPaginaActual] = useState(1);
-
-  const cargarVehiculos = async () => {
-    setCargando(true);
-    try {
-      const res = await api.get('/vehiculos');
-      setVehiculos(Array.isArray(res.data) ? res.data : res.data?.vehiculos || []);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setCargando(false);
-    }
-  };
+  const [recarga, setRecarga] = useState(0);
 
   useEffect(() => {
+    let activo = true;
+
+    const cargarVehiculos = async () => {
+      setCargando(true);
+      try {
+        const res = await api.get('/vehiculos');
+        if (!activo) return;
+        setVehiculos(Array.isArray(res.data) ? res.data : res.data?.vehiculos || []);
+      } catch (err) {
+        if (activo) console.error(err);
+      } finally {
+        if (activo) setCargando(false);
+      }
+    };
+
     cargarVehiculos();
-  }, []);
+
+    return () => {
+      activo = false;
+    };
+  }, [recarga]);
 
   const handleEliminar = async (id) => {
     if (window.confirm('¿Seguro que deseas eliminar este vehículo?')) {
       try {
         await api.delete(`/vehiculos/${id}`);
-        cargarVehiculos();
+        setRecarga((n) => n + 1);
       } catch (err) {
         alert(err.response?.data?.error || 'Error al eliminar');
       }

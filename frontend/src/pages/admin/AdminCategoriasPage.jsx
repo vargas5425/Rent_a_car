@@ -8,6 +8,7 @@ const POR_PAGINA = 5;
 export default function AdminCategoriasPage() {
   const [categorias, setCategorias] = useState([]);
   const [paginaActual, setPaginaActual] = useState(1);
+  const [recarga, setRecarga] = useState(0);
 
   const [modalAbierto, setModalAbierto] = useState(false);
   const [nombre, setNombre] = useState('');
@@ -19,21 +20,29 @@ export default function AdminCategoriasPage() {
   const [error, setError] = useState('');
   const [exito, setExito] = useState('');
 
-  const cargarCategorias = async () => {
-    setCargando(true);
-    try {
-      const res = await api.get('/categorias');
-      setCategorias(Array.isArray(res.data) ? res.data : res.data?.categorias || []);
-    } catch (err) {
-      setError(err.response?.data?.error || 'No se pudieron cargar las categorías.');
-    } finally {
-      setCargando(false);
-    }
-  };
-
   useEffect(() => {
+    let activo = true;
+
+    const cargarCategorias = async () => {
+      setCargando(true);
+      try {
+        const res = await api.get('/categorias');
+        if (!activo) return;
+        setCategorias(Array.isArray(res.data) ? res.data : res.data?.categorias || []);
+      } catch (err) {
+        if (!activo) return;
+        setError(err.response?.data?.error || 'No se pudieron cargar las categorías.');
+      } finally {
+        if (activo) setCargando(false);
+      }
+    };
+
     cargarCategorias();
-  }, []);
+
+    return () => {
+      activo = false;
+    };
+  }, [recarga]);
 
   const totalPaginas = Math.max(1, Math.ceil(categorias.length / POR_PAGINA));
   const paginaSegura = Math.min(paginaActual, totalPaginas);
@@ -84,7 +93,7 @@ export default function AdminCategoriasPage() {
       setNombre('');
       setDescripcion('');
       setExito('Categoría creada exitosamente.');
-      await cargarCategorias();
+      setRecarga((n) => n + 1);
       setTimeout(() => setExito(''), 3000);
     } catch (err) {
       setErrorModal(err.response?.data?.error || 'No se pudo crear la categoría.');

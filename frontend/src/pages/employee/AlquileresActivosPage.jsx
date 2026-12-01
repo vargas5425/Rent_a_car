@@ -43,28 +43,37 @@ function AlquileresActivosPage() {
   const [paginaActual, setPaginaActual] = useState(1);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
-
-  const cargarAlquileres = async () => {
-    setCargando(true);
-    setError('');
-    try {
-      const respuesta = await api.get('/alquileres/activos');
-      setAlquileres(respuesta.data.alquileres || []);
-    } catch (err) {
-      setAlquileres([]);
-      setError(
-        err.response?.data?.error ||
-          err.response?.data?.mensaje ||
-          'No se pudieron cargar los alquileres activos.'
-      );
-    } finally {
-      setCargando(false);
-    }
-  };
+  const [recarga, setRecarga] = useState(0);
 
   useEffect(() => {
+    let activo = true;
+
+    const cargarAlquileres = async () => {
+      setCargando(true);
+      setError('');
+      try {
+        const respuesta = await api.get('/alquileres/activos');
+        if (!activo) return;
+        setAlquileres(respuesta.data.alquileres || []);
+      } catch (err) {
+        if (!activo) return;
+        setAlquileres([]);
+        setError(
+          err.response?.data?.error ||
+            err.response?.data?.mensaje ||
+            'No se pudieron cargar los alquileres activos.'
+        );
+      } finally {
+        if (activo) setCargando(false);
+      }
+    };
+
     cargarAlquileres();
-  }, []);
+
+    return () => {
+      activo = false;
+    };
+  }, [recarga]);
 
   const totalPaginas = Math.max(1, Math.ceil(alquileres.length / POR_PAGINA));
   const paginaSegura = Math.min(paginaActual, totalPaginas);
@@ -111,7 +120,7 @@ function AlquileresActivosPage() {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={cargarAlquileres}
+            onClick={() => setRecarga((n) => n + 1)}
             disabled={cargando}
           >
             {cargando ? 'Actualizando...' : 'Actualizar lista'}

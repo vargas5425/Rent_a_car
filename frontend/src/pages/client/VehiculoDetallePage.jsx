@@ -19,18 +19,20 @@ export default function VehiculoDetallePage() {
       try {
         const res = await api.get('/vehiculos');
         if (isMounted) {
-          const auto = res.data.find(v => String(v.id) === String(id));
+          const auto = res.data.find((v) => String(v.id) === String(id));
           if (auto) setVehiculo(auto);
           else setError('Vehículo no encontrado');
         }
-      } catch (err) {
+      } catch {
         if (isMounted) setError('Error al cargar el vehículo');
       } finally {
         if (isMounted) setCargando(false);
       }
     };
     cargarVehiculo();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, [id]);
 
   if (cargando) return <div className="container py-5 text-center">Cargando...</div>;
@@ -39,7 +41,7 @@ export default function VehiculoDetallePage() {
   // Obtenemos el precio de las tarifas
   const getPrecio = (modalidad) => {
     if (!vehiculo || !vehiculo.tarifas) return null;
-    const tarifa = vehiculo.tarifas.find(t => t.modalidad === modalidad);
+    const tarifa = vehiculo.tarifas.find((t) => t.modalidad === modalidad);
     return tarifa ? tarifa.precio : null;
   };
 
