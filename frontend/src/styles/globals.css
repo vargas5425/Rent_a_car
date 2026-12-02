@@ -45,6 +45,15 @@ body {
   transition: background-color 0.3s, color 0.3s;
 }
 
+body:has(.rc-panel-shell),
+body:has(.auth-page) {
+  padding-top: 0;
+}
+
+.auth-page {
+  min-height: 100vh;
+}
+
 /* Tarjetas globales */
 .card {
   background-color: var(--rc-card);

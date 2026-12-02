@@ -1,48 +1,82 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Pencil, Trash2, Plus, Search } from 'lucide-react';
 import api from '../../services/api';
 import { obtenerUrlImagen } from '../../utils/imagenes';
-import Navbar from '../../components/layout/Navbar/Navbar';
+import AdminPanelLayout from '../../components/layout/AdminPanelLayout/AdminPanelLayout';
+import VehiculoModal from '../../components/modals/VehiculoModal';
 
 const POR_PAGINA = 5;
-
 const ESTADOS_VEHICULO = ['TODOS', 'DISPONIBLE', 'RESERVADA', 'ALQUILADA', 'MANTENIMIENTO'];
 
 export default function AdminVehiculosPage() {
   const [vehiculos, setVehiculos] = useState([]);
+  const [categorias, setCategorias] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [estadoFiltro, setEstadoFiltro] = useState('TODOS');
   const [cargando, setCargando] = useState(true);
   const [paginaActual, setPaginaActual] = useState(1);
   const [recarga, setRecarga] = useState(0);
 
+  const [modalAbierto, setModalAbierto] = useState(false);
+  const [vehiculoSeleccionado, setVehiculoSeleccionado] = useState(null);
+  const [mensaje, setMensaje] = useState('');
+
   useEffect(() => {
     let activo = true;
-
-    const cargarVehiculos = async () => {
+    const cargarDatos = async () => {
       setCargando(true);
       try {
-        const res = await api.get('/vehiculos');
+        const [resVeh, resCat] = await Promise.all([
+          api.get('/vehiculos'),
+          api.get('/categorias')
+        ]);
         if (!activo) return;
-        setVehiculos(Array.isArray(res.data) ? res.data : res.data?.vehiculos || []);
+        const listaVeh = Array.isArray(resVeh.data) ? resVeh.data : resVeh.data?.vehiculos || [];
+        const listaCat = Array.isArray(resCat.data) ? resCat.data : resCat.data?.categorias || [];
+        setVehiculos(listaVeh);
+        setCategorias(listaCat);
       } catch (err) {
         if (activo) console.error(err);
       } finally {
         if (activo) setCargando(false);
       }
     };
-
-    cargarVehiculos();
-
+    cargarDatos();
     return () => {
       activo = false;
     };
   }, [recarga]);
 
+  const mostrarMensajeTemporal = (texto) => {
+    setMensaje(texto);
+    setTimeout(() => setMensaje(''), 3000);
+  };
+
+  const abrirModalCrear = () => {
+    setVehiculoSeleccionado(null);
+    setModalAbierto(true);
+  };
+
+  const abrirModalEditar = (auto) => {
+    setVehiculoSeleccionado(auto);
+    setModalAbierto(true);
+  };
+
+  const cerrarModal = () => {
+    setModalAbierto(false);
+    setVehiculoSeleccionado(null);
+  };
+
+  const handleGuardadoModal = (textoExito) => {
+    mostrarMensajeTemporal(textoExito);
+    setRecarga((n) => n + 1);
+  };
+
   const handleEliminar = async (id) => {
     if (window.confirm('¿Seguro que deseas eliminar este vehículo?')) {
       try {
         await api.delete(`/vehiculos/${id}`);
+        mostrarMensajeTemporal('Vehículo eliminado correctamente.');
         setRecarga((n) => n + 1);
       } catch (err) {
         alert(err.response?.data?.error || 'Error al eliminar');
@@ -50,16 +84,13 @@ export default function AdminVehiculosPage() {
     }
   };
 
-  // 1. Filtrado por búsqueda y por estado
   const vehiculosFiltrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
     return vehiculos.filter((auto) => {
       const coincideEstado =
         estadoFiltro === 'TODOS' || String(auto.estado || '').toUpperCase() === estadoFiltro;
-
       if (!coincideEstado) return false;
       if (!q) return true;
-
       return (
         String(auto.placa || '').toLowerCase().includes(q) ||
         String(auto.marca || '').toLowerCase().includes(q) ||
@@ -68,7 +99,6 @@ export default function AdminVehiculosPage() {
     });
   }, [vehiculos, busqueda, estadoFiltro]);
 
-  // 2. Paginación (5 por página)
   const totalPaginas = Math.max(1, Math.ceil(vehiculosFiltrados.length / POR_PAGINA));
   const paginaSegura = Math.min(paginaActual, totalPaginas);
 
@@ -77,293 +107,188 @@ export default function AdminVehiculosPage() {
     return vehiculosFiltrados.slice(inicio, inicio + POR_PAGINA);
   }, [vehiculosFiltrados, paginaSegura]);
 
-  const irAPagina = (nuevaPagina) => {
-    const clamped = Math.min(Math.max(1, nuevaPagina), totalPaginas);
-    setPaginaActual(clamped);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const acciones = (
+    <>
+      <div className="position-relative d-flex align-items-center">
+        <Search
+          size={15}
+          style={{
+            position: 'absolute',
+            left: '11px',
+            color: '#7f95a5',
+            pointerEvents: 'none'
+          }}
+        />
+        <input
+          type="text"
+          className="rc-btn-outline"
+          style={{
+            backgroundColor: '#0f222e',
+            paddingLeft: '32px',
+            paddingRight: '12px',
+            minWidth: '200px'
+          }}
+          placeholder="Buscar placa, marca..."
+          value={busqueda}
+          onChange={(e) => {
+            setBusqueda(e.target.value);
+            setPaginaActual(1);
+          }}
+        />
+      </div>
+
+      <select
+        className="rc-btn-outline"
+        style={{ backgroundColor: '#0f222e' }}
+        value={estadoFiltro}
+        onChange={(e) => {
+          setEstadoFiltro(e.target.value);
+          setPaginaActual(1);
+        }}
+      >
+        {ESTADOS_VEHICULO.map((estado) => (
+          <option key={estado} value={estado}>
+            {estado === 'TODOS' ? 'Todos los estados' : estado}
+          </option>
+        ))}
+      </select>
+
+      <button type="button" className="rc-btn-primary" onClick={abrirModalCrear}>
+        <Plus size={15} />
+        <span>Nuevo Vehículo</span>
+      </button>
+    </>
+  );
 
   return (
-    <div style={{ backgroundColor: 'var(--rc-bg)', minHeight: '100vh' }}>
-      <Navbar />
-      <main className="container pb-5" style={{ paddingTop: '124px' }}>
-        <div className="mb-3">
-          <Link
-            to="/dashboard"
-            className="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 fw-medium"
-            style={{
-              color: 'var(--rc-text)',
-              borderColor: 'var(--rc-border)',
-              backgroundColor: 'var(--rc-card)'
-            }}
-          >
-            <i className="fa fa-arrow-left" aria-hidden="true"></i>
-            <span>Volver al Dashboard</span>
-          </Link>
-        </div>
+    <AdminPanelLayout
+      titulo="Gestión de Vehículos"
+      subtitulo="Filtra por estado o busca por placa, marca o modelo."
+      notificacionesCount={0}
+      acciones={acciones}
+    >
+      {mensaje && <div className="alert alert-success">{mensaje}</div>}
 
-        <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-          <div>
-            <h2 className="fw-bold mb-1" style={{ color: 'var(--rc-text)' }}>
-              Gestión de Vehículos
-            </h2>
-            <p className="text-secondary mb-0">
-              Filtra por estado o busca por placa, marca o modelo.
-            </p>
-          </div>
-
-          <Link to="/vehiculos/crear" className="btn btn-dark text-nowrap">
-            + Nuevo Vehículo
-          </Link>
-        </div>
-
-        {/* Filtros: Buscador + Estado */}
-        <div
-          className="card border-0 shadow-sm p-3 mb-4"
-          style={{ backgroundColor: 'var(--rc-card)', borderColor: 'var(--rc-border)' }}
-        >
-          <div className="row g-3 align-items-center">
-            <div className="col-md-6">
-              <label
-                htmlFor="buscarVehiculo"
-                className="form-label small fw-semibold mb-1"
-                style={{ color: 'var(--rc-text)' }}
-              >
-                Buscar vehículo
-              </label>
-              <input
-                id="buscarVehiculo"
-                type="text"
-                className="form-control"
-                placeholder="Buscar por placa, marca o modelo..."
-                value={busqueda}
-                onChange={(e) => {
-                  setBusqueda(e.target.value);
-                  setPaginaActual(1);
-                }}
-                style={{
-                  backgroundColor: 'var(--rc-bg)',
-                  color: 'var(--rc-text)',
-                  borderColor: 'var(--rc-border)'
-                }}
-              />
-            </div>
-
-            <div className="col-md-4">
-              <label
-                htmlFor="filtroEstadoVehiculo"
-                className="form-label small fw-semibold mb-1"
-                style={{ color: 'var(--rc-text)' }}
-              >
-                Filtrar por estado
-              </label>
-              <select
-                id="filtroEstadoVehiculo"
-                className="form-select"
-                value={estadoFiltro}
-                onChange={(e) => {
-                  setEstadoFiltro(e.target.value);
-                  setPaginaActual(1);
-                }}
-                style={{
-                  backgroundColor: 'var(--rc-bg)',
-                  color: 'var(--rc-text)',
-                  borderColor: 'var(--rc-border)'
-                }}
-              >
-                {ESTADOS_VEHICULO.map((estado) => (
-                  <option key={estado} value={estado}>
-                    {estado === 'TODOS' ? 'Todos los estados' : estado}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="col-md-2 d-flex align-items-end">
-              {(busqueda || estadoFiltro !== 'TODOS') && (
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary w-100"
-                  onClick={() => {
-                    setBusqueda('');
-                    setEstadoFiltro('TODOS');
-                    setPaginaActual(1);
-                  }}
-                >
-                  Limpiar
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {cargando ? (
-          <div className="text-center py-5">
-            <div className="spinner-border text-dark" role="status"></div>
-            <p className="mt-3 text-secondary">Cargando vehículos...</p>
-          </div>
-        ) : (
-          <>
-            <div
-              className="table-responsive shadow-sm rounded"
-              style={{ backgroundColor: 'var(--rc-card)' }}
-            >
-              <table className="table table-hover align-middle mb-0" style={{ color: 'var(--rc-text)' }}>
-                <thead className="table-dark">
-                  <tr>
-                    <th>Vehículo</th>
-                    <th className="text-nowrap">Placa</th>
-                    <th>Categoría</th>
-                    <th className="text-nowrap">Estado</th>
-                    <th className="text-center text-nowrap">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {vehiculosPaginados.length === 0 ? (
-                    <tr>
-                      <td colSpan="5" className="text-center py-4 text-secondary">
-                        No se encontraron vehículos con ese filtro.
-                      </td>
-                    </tr>
-                  ) : (
-                    vehiculosPaginados.map((auto) => (
-                      <tr key={auto.id}>
-                        <td>
-                          <div className="d-flex align-items-center gap-3">
-                            <img
-                              src={obtenerUrlImagen(auto.imagen_url)}
-                              alt={auto.modelo}
-                              style={{
-                                width: '50px',
-                                height: '50px',
-                                objectFit: 'cover',
-                                borderRadius: '8px'
-                              }}
-                            />
-                            <div>
-                              <strong>
-                                {auto.marca} {auto.modelo}
-                              </strong>
-                              <div className="text-muted" style={{ fontSize: '0.8rem' }}>
-                                Año: {auto.anio}
-                              </div>
-                            </div>
+      <div className="rc-table-card">
+        <div className="rc-table-wrap">
+          <table className="rc-data-table">
+            <thead>
+              <tr>
+                <th>Vehículo</th>
+                <th>Placa</th>
+                <th>Categoría</th>
+                <th>Estado</th>
+                <th style={{ textAlign: 'right' }}>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {cargando ? (
+                <tr>
+                  <td colSpan="5" style={{ textAlign: 'center', padding: '32px' }}>
+                    Cargando vehículos...
+                  </td>
+                </tr>
+              ) : vehiculosPaginados.length === 0 ? (
+                <tr>
+                  <td colSpan="5" style={{ textAlign: 'center', padding: '32px' }}>
+                    No se encontraron vehículos con ese filtro.
+                  </td>
+                </tr>
+              ) : (
+                vehiculosPaginados.map((auto) => (
+                  <tr key={auto.id}>
+                    <td>
+                      <div className="d-flex align-items-center gap-3">
+                        <img
+                          src={obtenerUrlImagen(auto.imagen_url)}
+                          alt={auto.modelo}
+                          style={{
+                            width: '48px',
+                            height: '36px',
+                            objectFit: 'cover',
+                            borderRadius: '6px'
+                          }}
+                        />
+                        <div>
+                          <div className="rc-link-accent">
+                            {auto.marca} {auto.modelo}
                           </div>
-                        </td>
-                        <td className="text-nowrap">
-                          <strong>{auto.placa}</strong>
-                        </td>
-                        <td>{auto.categoria ? auto.categoria.nombre : 'N/A'}</td>
-                        <td className="text-nowrap">
-                          <span
-                            className={`badge ${
-                              auto.estado === 'DISPONIBLE'
-                                ? 'bg-success'
-                                : auto.estado === 'ALQUILADA'
-                                ? 'bg-primary'
-                                : auto.estado === 'RESERVADA'
-                                ? 'bg-warning text-dark'
-                                : 'bg-danger'
-                            }`}
-                          >
-                            {auto.estado}
-                          </span>
-                        </td>
-                        <td className="text-center text-nowrap">
-                          <Link
-                            to={`/dashboard/admin/vehiculos/${auto.id}/editar`}
-                            className="btn btn-sm btn-outline-dark me-2"
-                          >
-                            Editar
-                          </Link>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-danger"
-                            onClick={() => handleEliminar(auto.id)}
-                          >
-                            Eliminar
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {vehiculosFiltrados.length > POR_PAGINA && (
-              <nav
-                aria-label="Paginación de vehículos"
-                className="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4"
-              >
-                <small className="text-muted">
-                  Mostrando {(paginaSegura - 1) * POR_PAGINA + 1}–
-                  {Math.min(paginaSegura * POR_PAGINA, vehiculosFiltrados.length)} de{' '}
-                  {vehiculosFiltrados.length} vehículos
-                </small>
-
-                <ul className="pagination mb-0">
-                  <li className={`page-item ${paginaSegura === 1 ? 'disabled' : ''}`}>
-                    <button
-                      type="button"
-                      className="page-link"
-                      onClick={() => irAPagina(paginaSegura - 1)}
-                      disabled={paginaSegura === 1}
-                      style={{
-                        backgroundColor: 'var(--rc-card)',
-                        color: 'var(--rc-text)',
-                        borderColor: 'var(--rc-border)'
-                      }}
-                    >
-                      Anterior
-                    </button>
-                  </li>
-
-                  {Array.from({ length: totalPaginas }, (_, index) => index + 1).map((numeroPagina) => (
-                    <li
-                      key={numeroPagina}
-                      className={`page-item ${paginaSegura === numeroPagina ? 'active' : ''}`}
-                    >
+                          <small style={{ color: '#7f95a5' }}>Año: {auto.anio}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <strong>{auto.placa}</strong>
+                    </td>
+                    <td>{auto.categoria ? auto.categoria.nombre : 'N/A'}</td>
+                    <td>{auto.estado}</td>
+                    <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                       <button
                         type="button"
-                        className="page-link"
-                        onClick={() => irAPagina(numeroPagina)}
-                        style={
-                          paginaSegura === numeroPagina
-                            ? undefined
-                            : {
-                                backgroundColor: 'var(--rc-card)',
-                                color: 'var(--rc-text)',
-                                borderColor: 'var(--rc-border)'
-                              }
-                        }
+                        className="rc-icon-btn"
+                        title="Editar"
+                        onClick={() => abrirModalEditar(auto)}
                       >
-                        {numeroPagina}
+                        <Pencil size={15} />
                       </button>
-                    </li>
-                  ))}
+                      <button
+                        type="button"
+                        className="rc-icon-btn danger"
+                        title="Eliminar"
+                        onClick={() => handleEliminar(auto.id)}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-                  <li className={`page-item ${paginaSegura === totalPaginas ? 'disabled' : ''}`}>
-                    <button
-                      type="button"
-                      className="page-link"
-                      onClick={() => irAPagina(paginaSegura + 1)}
-                      disabled={paginaSegura === totalPaginas}
-                      style={{
-                        backgroundColor: 'var(--rc-card)',
-                        color: 'var(--rc-text)',
-                        borderColor: 'var(--rc-border)'
-                      }}
-                    >
-                      Siguiente
-                    </button>
-                  </li>
-                </ul>
-              </nav>
-            )}
-          </>
-        )}
-      </main>
-    </div>
+      {vehiculosFiltrados.length > POR_PAGINA && (
+        <div className="rc-panel-pagination">
+          <button
+            type="button"
+            className="rc-page-btn"
+            disabled={paginaSegura === 1}
+            onClick={() => setPaginaActual(paginaSegura - 1)}
+          >
+            Anterior
+          </button>
+
+          {Array.from({ length: totalPaginas }, (_, index) => index + 1).map((numeroPagina) => (
+            <button
+              key={numeroPagina}
+              type="button"
+              className={`rc-page-btn ${paginaSegura === numeroPagina ? 'active' : ''}`}
+              onClick={() => setPaginaActual(numeroPagina)}
+            >
+              {numeroPagina}
+            </button>
+          ))}
+
+          <button
+            type="button"
+            className="rc-page-btn"
+            disabled={paginaSegura === totalPaginas}
+            onClick={() => setPaginaActual(paginaSegura + 1)}
+          >
+            Siguiente
+          </button>
+        </div>
+      )}
+
+      <VehiculoModal
+        key={modalAbierto ? (vehiculoSeleccionado?.id ?? 'nuevo') : 'cerrado'}
+        abierto={modalAbierto}
+        vehiculo={vehiculoSeleccionado}
+        categorias={categorias}
+        onCerrar={cerrarModal}
+        onGuardado={handleGuardadoModal}
+      />
+    </AdminPanelLayout>
   );
 }

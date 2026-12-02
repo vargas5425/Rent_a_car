@@ -5,7 +5,6 @@ import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import VehiculosPage from './pages/client/VehiculosPage';
 import DashboardPage from './pages/admin/DashboardPage';
-import CrearVehiculoPage from './pages/admin/CrearVehiculoPage';
 import AdminVehiculosPage from './pages/admin/AdminVehiculosPage';
 import AdminCategoriasPage from './pages/admin/AdminCategoriasPage';
 import AdminUsuariosPage from './pages/admin/AdminUsuariosPage';
@@ -19,7 +18,6 @@ import VehiculoDetallePage from './pages/client/VehiculoDetallePage';
 // IMPORTAMOS LAS PÁGINAS DE ALQUILERES Y PAGOS
 import AlquileresActivosPage from './pages/employee/AlquileresActivosPage';
 import AlquileresPendientesPage from './pages/employee/AlquileresPendientesPage';
-import EntregaPage from './pages/employee/EntregaPage';
 import DevolucionPage from './pages/employee/DevolucionPage';
 import CargosAdicionalesPage from './pages/employee/CargosAdicionalesPage';
 import HistorialAlquileresPage from './pages/employee/HistorialAlquileresPage';
@@ -70,10 +68,6 @@ function App() {
           element={<ProtectedRoute allowedRoles={['ADMINISTRADOR', 'EMPLEADO']}><AlquileresActivosPage /></ProtectedRoute>}
         />
         <Route
-          path="/dashboard/alquileres/:id/entrega"
-          element={<ProtectedRoute allowedRoles={['ADMINISTRADOR', 'EMPLEADO']}><EntregaPage /></ProtectedRoute>}
-        />
-        <Route
           path="/dashboard/alquileres/:id/devolucion"
           element={<ProtectedRoute allowedRoles={['ADMINISTRADOR', 'EMPLEADO']}><DevolucionPage /></ProtectedRoute>}
         />
@@ -91,11 +85,6 @@ function App() {
         />
 
         {/* Rutas solo Admin */}
-        <Route path="/vehiculos/crear" element={<ProtectedRoute allowedRoles={['ADMINISTRADOR']}><CrearVehiculoPage /></ProtectedRoute>} />
-        <Route
-          path="/dashboard/admin/vehiculos/:id/editar"
-          element={<ProtectedRoute allowedRoles={['ADMINISTRADOR']}><CrearVehiculoPage /></ProtectedRoute>}
-        />
         <Route path="/dashboard/admin/vehiculos" element={<ProtectedRoute allowedRoles={['ADMINISTRADOR']}><AdminVehiculosPage /></ProtectedRoute>} />
         <Route
           path="/dashboard/admin/categorias"
