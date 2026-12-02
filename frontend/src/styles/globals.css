@@ -10,7 +10,7 @@
   --rc-border: #dee2e6;
   --rc-accent: #ffc107;
   --rc-accent-2: #ff8a00;
-  
+
   --brand-primary: #0f172a;
   --brand-accent: #3b82f6;
 }
@@ -28,7 +28,9 @@
 /* =========================================================
    Estilos Globales Base
    ========================================================= */
-* {
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -38,6 +40,7 @@ body {
   font-family: 'Inter', sans-serif;
   background-color: var(--rc-bg);
   color: var(--rc-text);
+  padding-top: 92px;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.3s, color 0.3s;
 }
@@ -77,47 +80,46 @@ body {
   transition: background-color 0.3s;
 }
 
-/* El título del Hero debe adaptarse */
 .hero-title {
   color: var(--rc-text) !important;
 }
 
-/* Las tarjetas de info (la línea amarilla) */
 .info-section-container {
   background-color: var(--rc-card) !important;
   border-color: var(--rc-border) !important;
 }
 
-/* Textos generales */
 h1, h2, h3, h4, h5, h6, p, span, label {
   color: var(--rc-text);
 }
 
-/* Si usas text-muted, que se adapte */
 .text-muted {
   color: var(--rc-muted) !important;
 }
 
-/* El fondo de la sección de ciudades y footer si tienen color blanco fijo */
 .bg-white {
   background-color: var(--rc-card) !important;
 }
 
-/* Ajuste para los inputs de los formularios en modo oscuro */
 .form-control, .form-select {
   background-color: var(--rc-card) !important;
   color: var(--rc-text) !important;
   border-color: var(--rc-border) !important;
 }
 
-/* Botón de volver al inicio (Login/Registro) */
+.form-control:focus, .form-select:focus {
+  background-color: var(--rc-card) !important;
+  color: var(--rc-text) !important;
+  border-color: var(--rc-accent) !important;
+}
+
 .btn-volver-inicio {
-  color: var(--rc-text); /* Toma el color del tema (negro en claro, blanco en oscuro) */
+  color: var(--rc-text);
   transition: color 0.3s ease;
 }
 
 .btn-volver-inicio:hover {
-  color: var(--brand-accent); /* Se vuelve azul al pasar el mouse */
+  color: var(--brand-accent);
 }
 
 /* =========================================
@@ -138,35 +140,20 @@ h1, h2, h3, h4, h5, h6, p, span, label {
   color: var(--rc-bg) !important;
 }
 
-/* Ajuste para los inputs del formulario de crear vehículo */
-.form-control, .form-select {
-  background-color: var(--rc-card) !important;
-  color: var(--rc-text) !important;
-  border-color: var(--rc-border) !important;
-}
-
-.form-control:focus, .form-select:focus {
-  background-color: var(--rc-card) !important;
-  color: var(--rc-text) !important;
-  border-color: var(--rc-accent) !important;
-}
-
 /* =========================================
    Arreglo de Inputs en Login/Registro (Modo Oscuro)
    ========================================= */
 input.form-control {
-  background-color: var(--rc-bg-alt) !important; /* Fondo gris claro/oscuro */
-  color: var(--rc-text) !important;              /* Texto negro/blanco */
+  background-color: var(--rc-bg-alt) !important;
+  color: var(--rc-text) !important;
   border: 1px solid var(--rc-border) !important;
 }
 
-/* El texto de ejemplo (placeholder) */
 input.form-control::placeholder {
   color: var(--rc-muted) !important;
   opacity: 0.7;
 }
 
-/* Cuando el usuario hace clic en el input para escribir */
 input.form-control:focus {
   background-color: var(--rc-bg-alt) !important;
   color: var(--rc-text) !important;
@@ -184,14 +171,13 @@ input.form-control:focus {
 }
 
 .dashboard-container {
-  margin-top: 80px;
+  margin-top: 24px;
 }
 
 .dashboard-title {
   color: var(--rc-text);
 }
 
-/* Cards del dashboard: heredan .card global, solo ajustamos altura */
 .dashboard-card {
   height: 100%;
 }
@@ -205,7 +191,6 @@ input.form-control:focus {
   color: var(--rc-muted);
 }
 
-/* Icono circular (emoji o imagen) — 50x50 redondeado */
 .dashboard-icon {
   width: 50px;
   height: 50px;
@@ -216,12 +201,10 @@ input.form-control:focus {
   border: 1px solid var(--rc-border);
 }
 
-/* Variantes de color para el icono (opcional, reemplaza bg-primary/success/info) */
 .dashboard-icon--primary { background-color: rgba(59, 130, 246, 0.15); }
 .dashboard-icon--success { background-color: rgba(25, 135, 84, 0.15); }
 .dashboard-icon--info    { background-color: rgba(13, 202, 240, 0.15); }
 
-/* Imagen dentro del icono: se recorta en círculo y se centra */
 .dashboard-icon img {
   width: 100%;
   height: 100%;
@@ -232,6 +215,6 @@ input.form-control:focus {
 }
 
 .mb-3 {
-    margin-bottom: 1rem !important;
-    margin:auto
+  margin-bottom: 1rem !important;
+  margin: auto;
 }

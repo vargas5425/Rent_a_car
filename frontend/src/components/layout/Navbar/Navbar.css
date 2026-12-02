@@ -1,152 +1,278 @@
-.navbar-custom {
+.navbar-wrapper {
   position: fixed;
-  top: 0;
+  top: 16px;
   left: 0;
   right: 0;
-  background: var(--rc-bg) !important; 
-  backdrop-filter: blur(10px);
   z-index: 1000;
-  padding: 20px 0;
-  border-bottom: 1px solid var(--rc-border) !important;
-  transition: background-color 0.3s, border-color 0.3s;
-}
-
-/* Efecto de scroll del compañero */
-.rc-navbar--scrolled {
-  padding: 10px 0;
-  background: var(--rc-bg);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-}
-
-.navbar-container {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 40px;
+  padding: 0 24px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  justify-content: center;
+  pointer-events: none;
 }
 
-/* Marca */
+.glassy-navbar {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 1220px;
+  height: 58px;
+  padding: 0 18px 0 20px;
+  border-radius: 18px;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px;
+
+  /* Modo Claro por defecto: alto contraste y efecto cristal visible */
+  background: rgba(248, 250, 252, 0.88);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  box-shadow:
+    0 10px 28px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Modo Oscuro */
+[data-theme="dark"] .glassy-navbar {
+  background: rgba(20, 24, 34, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* 1. Marca */
 .navbar-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 800;
-  font-size: 1.25rem;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px;
+  text-decoration: none;
   color: var(--rc-text);
+  font-weight: 700;
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+  flex-shrink: 0;
+  margin: 0 !important;
 }
 
 .brand-logo {
-  height: 40px;
-  width: auto;
-  object-fit: contain;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .brand-logo {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: none;
 }
 
 .brand-name {
-  color: var(--rc-text);
+  white-space: nowrap;
 }
 
-/* Enlaces */
-.navbar-links {
-  display: flex;
-  align-items: center;
-  gap: 24px;
+.brand-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  white-space: nowrap;
 }
 
-.nav-link-custom {
-  font-size: 0.95rem;
+[data-theme="dark"] .brand-badge {
+  background: rgba(255, 255, 255, 0.09);
+  color: #a5b4fc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* 2. Navegación horizontal con píldora animada */
+.glassy-navbar .navbar-nav {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+}
+
+.glassy-navbar .nav-link-glass {
+  position: relative;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: auto !important;
+  text-decoration: none;
+  font-size: 0.86rem;
   font-weight: 600;
-  color: var(--brand-accent);
-  transition: color 0.2s;
+  color: #475569;
+  padding: 7px 14px;
+  border-radius: 12px;
+  transition: color 0.2s ease;
+  white-space: nowrap;
 }
 
-.nav-link-custom:hover {
-  color: #2563eb;
+[data-theme="dark"] .glassy-navbar .nav-link-glass {
+  font-weight: 500;
+  color: rgba(226, 232, 240, 0.72);
 }
 
-/* Botones Login/Register */
-.auth-buttons {
-  display: flex;
+.glassy-navbar .nav-link-glass:hover,
+.glassy-navbar .nav-link-glass.active {
+  color: #0f172a;
+}
+
+[data-theme="dark"] .glassy-navbar .nav-link-glass:hover,
+[data-theme="dark"] .glassy-navbar .nav-link-glass.active {
+  color: #ffffff;
+}
+
+.nav-link-content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
   align-items: center;
+  gap: 6px;
+}
+
+/* Píldora activa en Modo Claro */
+.nav-active-pill {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+/* Píldora activa en Modo Oscuro */
+[data-theme="dark"] .nav-active-pill {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* 3. Acciones a la derecha */
+.navbar-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.user-menu {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
   gap: 12px;
 }
 
-.btn-login {
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--rc-text);
-  background: transparent;
-  padding: 8px 20px;
-  border-radius: 8px;
-  border: 1px solid var(--rc-border);
-  transition: all 0.2s;
-}
-
-.btn-login:hover {
-  background: var(--rc-bg-alt);
-}
-
-.btn-register {
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: #ffffff;
-  background: var(--brand-primary);
-  padding: 8px 20px;
-  border-radius: 8px;
-  transition: all 0.2s;
-}
-
-.btn-register:hover {
-  background: #1e293b;
-  transform: translateY(-1px);
-}
-
-/* Usuario Logueado */
-.user-menu {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
 .user-name {
-  font-size: 0.95rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  color: var(--rc-text);
+  color: #1e293b;
+  white-space: nowrap;
 }
 
-.btn-logout {
-  background: transparent;
-  border: 1px solid #ef4444;
-  color: #ef4444;
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 0.9rem;
+[data-theme="dark"] .user-name {
+  font-weight: 500;
+  color: rgba(226, 232, 240, 0.88);
+}
+
+.auth-buttons {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px;
+}
+
+/* Botones en Modo Claro */
+.btn-glass-logout,
+.btn-glass-login,
+.btn-glass-register {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-size: 0.84rem;
   font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 11px;
   cursor: pointer;
-  transition: all 0.2s;
+  white-space: nowrap;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.btn-logout:hover {
-  background: #ef4444;
-  color: #ffffff;
+.btn-glass-logout:hover {
+  background: #fef2f2;
+  border-color: #ef4444;
+  color: #dc2626;
 }
 
-/* =========================================
-   El Switch de Modo Oscuro (Del compañero)
-   ========================================= */
+.btn-glass-login:hover,
+.btn-glass-register:hover {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.28);
+}
+
+/* Botones en Modo Oscuro */
+[data-theme="dark"] .btn-glass-logout,
+[data-theme="dark"] .btn-glass-login,
+[data-theme="dark"] .btn-glass-register {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .btn-glass-logout:hover {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .btn-glass-login:hover,
+[data-theme="dark"] .btn-glass-register:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Switch Work/Sleep */
 .rc-theme {
   position: relative;
   display: inline-flex;
   align-items: center;
   padding: 3px;
-  border: 1px solid var(--rc-border);
+  border: 1px solid rgba(15, 23, 42, 0.16);
   border-radius: 999px;
-  background: var(--rc-bg-alt);
-  font-size: 0.85rem;
+  background: rgba(226, 232, 240, 0.85);
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .rc-theme {
+  background: rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .rc-theme__opt {
@@ -154,10 +280,10 @@
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.85rem;
+  gap: 0.35rem;
+  padding: 0.28rem 0.7rem;
   border-radius: 999px;
-  transition: color 0.3s;
+  transition: color 0.3s ease;
 }
 
 .rc-theme__thumb {
@@ -168,23 +294,37 @@
   left: 3px;
   width: calc(50% - 3px);
   border-radius: 999px;
-  background: var(--rc-accent);
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
   transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 
-.rc-theme__opt--work { color: #1a1a1a; }
-.rc-theme__opt--sleep { color: var(--rc-text); }
+.rc-theme__opt--work { color: #0f172a; }
+.rc-theme__opt--sleep { color: #475569; }
 
-[data-theme="dark"] .rc-theme__thumb { 
-  transform: translateX(100%); 
-  background: #7c8cff; 
+[data-theme="dark"] .rc-theme__thumb {
+  transform: translateX(100%);
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: none;
 }
-[data-theme="dark"] .rc-theme__opt--work { color: var(--rc-text); }
+
+[data-theme="dark"] .rc-theme__opt--work { color: rgba(255, 255, 255, 0.65); }
 [data-theme="dark"] .rc-theme__opt--sleep { color: #ffffff; }
 
-/* Responsive */
+@media (max-width: 960px) {
+  .user-name,
+  .brand-badge {
+    display: none;
+  }
+}
+
 @media (max-width: 768px) {
-  .navbar-container { padding: 0 20px; }
-  .navbar-links { gap: 16px; }
-  .nav-link-custom { display: none; }
+  .navbar-wrapper {
+    top: 10px;
+    padding: 0 12px;
+  }
+  .glassy-navbar .navbar-nav {
+    display: none !important;
+  }
 }

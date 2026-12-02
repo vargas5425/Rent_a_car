@@ -13,9 +13,6 @@ export default function Footer() {
               <img src={logo} alt="Tierra Camba" style={{ height: '40px' }} />
               <span className="fs-4 fw-bold text-white">Tierra Camba</span>
             </div>
-            <p className="text-white-50 mb-4" style={{ fontSize: '0.9rem' }}>
-              Descarga la aplicación de Tierra Camba y gestiona tus reservas desde cualquier lugar.
-            </p>
             
             {/* Botones de App Store / Play Store con Font Awesome */}
             <div className="d-flex gap-2 mb-4">
@@ -42,10 +39,7 @@ export default function Footer() {
             <ul className="list-unstyled footer-links-list">
               <li><a href="#">Acerca de Tierra Camba</a></li>
               <li><a href="#">Relación con Inversores</a></li>
-              <li><a href="#">Sala de Prensa</a></li>
               <li><a href="#">Trabaja con nosotros</a></li>
-              <li><a href="#">El Mejor Precio Garantizado</a></li>
-              <li><a href="#">Blog de Viajes</a></li>
             </ul>
           </div>
 
@@ -55,10 +49,7 @@ export default function Footer() {
             <ul className="list-unstyled footer-links-list">
               <li><a href="#">Apertura de Franquicias</a></li>
               <li><a href="#">Compañías Aliadas</a></li>
-              <li><a href="#">Actualización Financiera</a></li>
-              <li><a href="#">Acceso a Agencias de Viajes</a></li>
               <li><a href="#">Contacto para Agencias</a></li>
-              <li><a href="#">Herramientas GDS</a></li>
             </ul>
           </div>
 
@@ -69,24 +60,9 @@ export default function Footer() {
               <li><a href="#">Productos y Servicios</a></li>
               <li><a href="#">Términos y Condiciones</a></li>
               <li><a href="#">Contacto</a></li>
-              <li><a href="#">Facturas</a></li>
-              <li><a href="#">Parte de Accidentes</a></li>
-              <li><a href="#">Seguridad de la Información</a></li>
             </ul>
           </div>
 
-        </div>
-      </div>
-
-      {/* Parte inferior del Footer */}
-      <div className="footer-bottom">
-        <div className="container d-flex flex-column flex-md-row justify-content-between align-items-center">
-          <p className="mb-0 text-white-50" style={{ fontSize: '0.85rem' }}>
-            © 2026 Tierra Camba. Todos los derechos reservados.
-          </p>
-          <p className="mb-0 text-white-50" style={{ fontSize: '0.85rem' }}>
-            Hecho en Bolivia 🇧🇴
-          </p>
         </div>
       </div>
     </footer>
